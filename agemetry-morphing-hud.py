@@ -14,6 +14,7 @@ import base64
 import html
 import inspect
 import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -105,7 +106,11 @@ def load_nutrition_dataframe(csv_path: str = "indian_food_nutrition.csv") -> pd.
     (cached) for fast Pandas vector filtering. Returns an empty DataFrame on
     failure; the caller shows the error (UI calls are kept out of the cache).
     """
-    if not os.path.exists(csv_path):
+    csv_path = Path(csv_path)
+    if not csv_path.is_absolute():
+        csv_path = Path(__file__).resolve().parent / csv_path
+
+    if not csv_path.exists():
         return pd.DataFrame()
 
     df = pd.read_csv(csv_path)
@@ -938,7 +943,7 @@ def init_prototype_defaults() -> None:
 
 
 def main() -> None:
-    nutrition_df = load_nutrition_dataframe("indian_food_nutrition.csv")
+    nutrition_df = load_nutrition_dataframe()
 
     # Title + view switcher
     nav_col1, nav_col2, nav_col3 = st.columns([2.4, 1.3, 1.3])
@@ -967,7 +972,7 @@ def main() -> None:
     # Dataset problems are reported here (UI calls don't belong in cached code)
     if nutrition_df.empty and "__missing__" not in nutrition_df.columns:
         st.error(
-            "Dataset `indian_food_nutrition.csv` not found. Place it in the same folder as `app.py`."
+            "Dataset `indian_food_nutrition.csv` not found. Place it in the same folder as this app."
         )
         return
     if "__missing__" in nutrition_df.columns:
